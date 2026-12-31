@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [af66413] - 2026-12-31 12:54:30 IST
+
+- **Progression**: `7585e8f` --> `fa44246` --> `af66413`
+- **Old Commit Hash**: `7585e8f`
+- **New Commit Hash**: `af66413`
+- **Timestamp (IST)**: `2026-12-31 12:54:30 IST`
+- **Commit Message**: `Drowsiness classification engine`
+
+### Progression Summary
+Created `DrowsinessClassifierService` in `Source-Code/lib/services/drowsiness_classifier_service.dart` classifying driver state into `alert`, `mildFatigue`, or `highDrowsiness`.
+Added EMA confidence smoothing, repeated-closure sliding window tracking, false-positive filtering, and timestamped `DrowsinessClassificationEvent` logging.
+Included an explicit non-medical disclaimer (`Estimate only — not a medical diagnosis.`) and unit tests in `drowsiness_classifier_test.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged classifier service and unit test files match the drowsiness classification engine work completed in this session.
+
+---
+
 ## [7585e8f] - 2026-12-31 12:45:30 IST
 
 - **Progression**: `4e20a46` --> `d439104` --> `7585e8f`
