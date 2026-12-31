@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4264c5b] - 2026-12-31 14:10:00 IST
+
+- **Progression**: `d981f83` --> `dd057ff` --> `4264c5b`
+- **Old Commit Hash**: `d981f83`
+- **New Commit Hash**: `4264c5b`
+- **Timestamp (IST)**: `2026-12-31 14:10:00 IST`
+- **Commit Message**: `Drivving history dashboard`
+
+### Progression Summary
+Updated `HistoryScreen` in `Source-Code/lib/screens/history_screen.dart` to load sessions and drowsiness events from `DatabaseService`.
+Added summary tiles for total sessions, driving hours, and alert events, plus date filtering (`All`, `Today`, `Last 7 Days`, `Last 30 Days`).
+Implemented empty-state handling, pull-to-refresh, and a modal session detail view showing timestamps, interruptions, and detected events.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-08-48.log` is the latest log file in `setup/keylogger/Windows/logs/`.
+It records the session activity leading up to staging and committing the driving history dashboard.
+The staged `history_screen.dart` and log files align with this commit.
+
+---
+
 ## [d981f83] - 2026-12-31 13:29:50 IST
 
 - **Progression**: `f6ad946` --> `6404d42` --> `d981f83`
