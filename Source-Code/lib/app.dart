@@ -112,7 +112,11 @@ class _DriverDrowsyAppState extends State<DriverDrowsyApp> {
       const MonitoringScreen(),
       const RestStopsScreen(),
       const HistoryScreen(),
-      SettingsScreen(onReplayOnboarding: _replayOnboarding),
+      SettingsScreen(
+        onReplayOnboarding: _replayOnboarding,
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onToggleTheme: _toggleTheme,
+      ),
     ];
 
     return MaterialApp(
