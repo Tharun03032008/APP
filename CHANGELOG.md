@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bb6a411] - 2026-12-31 12:58:30 IST
+
+- **Progression**: `af66413` --> `3577e32` --> `bb6a411`
+- **Old Commit Hash**: `af66413`
+- **New Commit Hash**: `bb6a411`
+- **Timestamp (IST)**: `2026-12-31 12:58:30 IST`
+- **Commit Message**: `Real time monitoring interface`
+
+### Progression Summary
+Connected `FaceDetectionService`, `DrowsinessDetectorService`, and `DrowsinessClassifierService` in `Source-Code/lib/screens/monitoring_screen.dart`.
+Added scoped `ListenableBuilder` and `ValueListenableBuilder` widgets for alert level, camera preview, face/eye/yawn status, and monitoring duration.
+Prevented unnecessary full-screen and camera-preview rebuilds during live detection and timer updates.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged `monitoring_screen.dart` changes match the real-time monitoring interface work completed in this session.
+
+---
+
 ## [af66413] - 2026-12-31 12:54:30 IST
 
 - **Progression**: `7585e8f` --> `fa44246` --> `af66413`
