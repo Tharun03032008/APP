@@ -56,5 +56,37 @@ void main() {
       );
       expect(detector.alertLevel, AlertLevel.critical);
     });
+
+    test('brief speech opening does not count as yawn, sustained opening does', () {
+      final detector = DrowsinessDetectorService(
+        marThreshold: 0.60,
+        smoothingAlpha: 1.0,
+        yawnMinDuration: const Duration(milliseconds: 1500),
+      );
+      final t0 = DateTime(2026, 1, 1, 12, 0, 0);
+
+      // Brief speech (300ms)
+      detector.processSample(0.35, rawMar: 0.75, timestamp: t0);
+      detector.processSample(
+        0.35,
+        rawMar: 0.20,
+        timestamp: t0.add(const Duration(milliseconds: 300)),
+      );
+      expect(detector.yawnCount, 0);
+      expect(detector.alertLevel, AlertLevel.none);
+
+      // Sustained yawn (1600ms)
+      final t1 = t0.add(const Duration(seconds: 2));
+      detector.processSample(0.35, rawMar: 0.75, timestamp: t1);
+      detector.processSample(
+        0.35,
+        rawMar: 0.75,
+        timestamp: t1.add(const Duration(milliseconds: 1600)),
+      );
+      expect(detector.yawnCount, 1);
+      expect(detector.isYawning, true);
+      expect(detector.alertLevel, AlertLevel.warning);
+      expect(detector.fatigueConfidence, greaterThan(0.0));
+    });
   });
 }
