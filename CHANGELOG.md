@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [24ab80d] - 2026-12-31 12:33:30 IST
+
+- **Progression**: `130276a` --> `3c0f8c9` --> `24ab80d`
+- **Old Commit Hash**: `130276a`
+- **New Commit Hash**: `24ab80d`
+- **Timestamp (IST)**: `2026-12-31 12:33:30 IST`
+- **Commit Message**: `Front camera intergation`
+
+### Progression Summary
+Created `CameraService` in `Source-Code/lib/services/camera_service.dart` for front-camera discovery, permission checks, initialization, and safe disposal across Android and Web.
+Updated `MonitoringScreen` with `WidgetsBindingObserver` lifecycle management, live `CameraPreview`, and graceful error/permission states.
+Added Retry and Open Settings actions for denied permissions or unsupported devices/browsers.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged camera service and monitoring screen changes match the front-camera integration completed in this session.
+
+---
+
 ## [130276a] - 2026-12-31 12:30:30 IST
 
 - **Progression**: `8f9594b` --> `2d0db2f` --> `130276a`
