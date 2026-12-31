@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../services/camera_service.dart';
+import '../services/face_detection_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/safety_status_card.dart';
 
 /// Live drowsiness monitoring screen with front-camera preview,
-/// lifecycle management, and graceful error/permission handling.
+/// throttled on-device face/landmark detection, and detection confidence HUD.
 class MonitoringScreen extends StatefulWidget {
   const MonitoringScreen({super.key});
 
@@ -20,28 +21,57 @@ class MonitoringScreen extends StatefulWidget {
 class _MonitoringScreenState extends State<MonitoringScreen>
     with WidgetsBindingObserver {
   final CameraService _cameraService = CameraService();
+  final FaceDetectionService _faceService = FaceDetectionService();
+  bool _streamActive = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _cameraService.initialize();
+    _faceService.initialize();
+    _initCameraAndStream();
+  }
+
+  Future<void> _initCameraAndStream() async {
+    await _cameraService.initialize();
+    if (!mounted) return;
+    if (_cameraService.isReady && _faceService.isSupported && !_streamActive) {
+      final controller = _cameraService.controller!;
+      _streamActive = true;
+      await controller.startImageStream((image) {
+        _faceService.processCameraImage(image, controller.description);
+      });
+    }
+  }
+
+  Future<void> _stopStreamAndPause() async {
+    if (_streamActive && _cameraService.isReady) {
+      try {
+        await _cameraService.controller!.stopImageStream();
+      } catch (_) {}
+      _streamActive = false;
+    }
+    await _cameraService.pause();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
-      _cameraService.pause();
+      _stopStreamAndPause();
     } else if (state == AppLifecycleState.resumed) {
-      _cameraService.initialize();
+      _initCameraAndStream();
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (_streamActive && _cameraService.isReady) {
+      _cameraService.controller?.stopImageStream().catchError((_) {});
+    }
     _cameraService.dispose();
+    _faceService.dispose();
     super.dispose();
   }
 
@@ -50,17 +80,29 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     final safety = Theme.of(context).extension<SafetyColors>()!;
 
     return ListenableBuilder(
-      listenable: _cameraService,
+      listenable: Listenable.merge([_cameraService, _faceService]),
       builder: (context, _) {
         final status = _cameraService.status;
+        final face = _faceService.latestResult;
+        final confidencePct = (face.confidence * 100).toStringAsFixed(0);
+        final leftEyePct = face.leftEyeOpenProbability != null
+            ? '${(face.leftEyeOpenProbability! * 100).toStringAsFixed(0)}%'
+            : '--';
+        final rightEyePct = face.rightEyeOpenProbability != null
+            ? '${(face.rightEyeOpenProbability! * 100).toStringAsFixed(0)}%'
+            : '--';
 
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
             SafetyStatusCard(
-              title: 'FRONT CAMERA',
+              title: 'CAMERA & FACE DETECTION',
               value: switch (status) {
-                CameraStatus.ready => 'Live Preview Active',
+                CameraStatus.ready => face.faceDetected
+                    ? 'Face Detected ($confidencePct%)'
+                    : _faceService.isSupported
+                        ? 'Scanning for Face...'
+                        : 'Preview Active (Web)',
                 CameraStatus.initializing => 'Initializing...',
                 CameraStatus.permissionDenied => 'Permission Denied',
                 CameraStatus.unavailable => 'Camera Unavailable',
@@ -68,10 +110,13 @@ class _MonitoringScreenState extends State<MonitoringScreen>
                 CameraStatus.uninitialized => 'Idle',
               },
               subtitle: _cameraService.errorMessage ??
-                  'On-device front camera stream ready for monitoring',
-              icon: Icons.videocam_rounded,
+                  (_faceService.isSupported
+                      ? 'On-device ML Kit landmark detection (5 FPS throttled)'
+                      : 'On-device ML Kit requires Android; Web shows live preview'),
+              icon: Icons.face_retouching_natural_rounded,
               accentColor: switch (status) {
-                CameraStatus.ready => safety.safe,
+                CameraStatus.ready =>
+                  face.faceDetected ? safety.safe : safety.info,
                 CameraStatus.initializing ||
                 CameraStatus.uninitialized =>
                   safety.info,
@@ -93,15 +138,29 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               childAspectRatio: 1.4,
               children: [
                 MetricTile(
-                  label: 'EAR (Eyes)',
-                  value: '--',
+                  label: 'Confidence',
+                  value: '$confidencePct%',
+                  icon: Icons.verified_user_rounded,
+                  accentColor: face.faceDetected ? safety.safe : safety.info,
+                ),
+                MetricTile(
+                  label: 'Left Eye Open',
+                  value: leftEyePct,
                   icon: Icons.visibility_rounded,
                   accentColor: safety.info,
                 ),
                 MetricTile(
-                  label: 'MAR (Mouth)',
-                  value: '--',
-                  icon: Icons.mood_rounded,
+                  label: 'Right Eye Open',
+                  value: rightEyePct,
+                  icon: Icons.visibility_rounded,
+                  accentColor: safety.info,
+                ),
+                MetricTile(
+                  label: 'Head Pitch',
+                  value: face.headEulerAngleX != null
+                      ? '${face.headEulerAngleX!.toStringAsFixed(1)}°'
+                      : '--',
+                  icon: Icons.accessibility_new_rounded,
                   accentColor: safety.info,
                 ),
               ],
@@ -152,7 +211,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               spacing: 12,
               children: [
                 FilledButton.icon(
-                  onPressed: _cameraService.initialize,
+                  onPressed: _initCameraAndStream,
                   icon: const Icon(Icons.refresh_rounded),
                   label: const Text('Retry'),
                 ),
