@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5f32c9b] - 2026-12-31 13:08:00 IST
+
+- **Progression**: `ec8ad69` --> `fdcaf26` --> `5f32c9b`
+- **Old Commit Hash**: `ec8ad69`
+- **New Commit Hash**: `5f32c9b`
+- **Timestamp (IST)**: `2026-12-31 13:08:00 IST`
+- **Commit Message**: `Safe monitoring session manager`
+
+### Progression Summary
+Created `MonitoringSessionManager` in `Source-Code/lib/services/monitoring_session_manager.dart` with start, pause, resume, and stop controls.
+Added tracking for session timestamps, active duration, interruptions, camera failures, detection events, and inactive-state explanations.
+Wired `MonitoringSessionManager` into `MonitoringScreen` and added unit tests in `Source-Code/test/monitoring_session_manager_test.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `13:00:48` session log.
+The staged session manager, monitoring screen, and unit test files align with this commit.
+
+---
+
 ## [ec8ad69] - 2026-12-31 13:02:30 IST
 
 - **Progression**: `bb6a411` --> `2dad571` --> `ec8ad69`
