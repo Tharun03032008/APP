@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'providers/app_state_provider.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/monitoring_screen.dart';
@@ -25,6 +26,7 @@ class _DriverDrowsyAppState extends State<DriverDrowsyApp> {
   ThemeMode _themeMode = ThemeMode.dark;
   int _selectedIndex = 0;
   bool? _onboardingCompleted;
+  final AppStateProvider _appState = AppStateProvider();
 
   static const _destinations = [
     NavigationDestination(
@@ -58,6 +60,13 @@ class _DriverDrowsyAppState extends State<DriverDrowsyApp> {
   void initState() {
     super.initState();
     _loadOnboardingState();
+    _appState.initialize();
+  }
+
+  @override
+  void dispose() {
+    _appState.dispose();
+    super.dispose();
   }
 
   Future<void> _loadOnboardingState() async {
@@ -96,7 +105,10 @@ class _DriverDrowsyAppState extends State<DriverDrowsyApp> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const DashboardScreen(),
+      DashboardScreen(
+        appState: _appState,
+        onNavigateToTab: (index) => setState(() => _selectedIndex = index),
+      ),
       const MonitoringScreen(),
       const RestStopsScreen(),
       const HistoryScreen(),
