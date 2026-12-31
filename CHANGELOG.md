@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f9594b] - 2026-12-31 12:25:00 IST
+
+- **Progression**: `0eb18c8` --> `0cc273c` --> `8f9594b`
+- **Old Commit Hash**: `0eb18c8`
+- **New Commit Hash**: `8f9594b`
+- **Timestamp (IST)**: `2026-12-31 12:25:00 IST`
+- **Commit Message**: `Navigation and onboarding`
+
+### Progression Summary
+Created `OnboardingScreen` with a 3-page introduction covering DriverDrowsy, on-device Camera permission, and Location permission.
+Added first-launch handling in `Source-Code/lib/app.dart` using `SharedPreferences` (`onboarding_completed`) and a 5-tab navigation bar.
+Created `MonitoringScreen`, `RestStopsScreen`, and `SettingsScreen` (including a Replay Onboarding option).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged onboarding, screen, and navigation files in `Source-Code/lib/` match the navigation and onboarding work completed in this session.
+
+---
+
 ## [0eb18c8] - 2026-12-31 12:21:00 IST
 
 - **Progression**: `54e3e4d` --> `4cb202a` --> `0eb18c8`
