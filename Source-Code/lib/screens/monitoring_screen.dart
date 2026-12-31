@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../services/camera_service.dart';
+import '../services/drowsiness_classifier_service.dart';
+import '../services/drowsiness_detector_service.dart';
 import '../services/face_detection_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/safety_status_card.dart';
 
-/// Live drowsiness monitoring screen with front-camera preview,
-/// throttled on-device face/landmark detection, and detection confidence HUD.
+/// Live drowsiness monitoring screen connecting [CameraService],
+/// [FaceDetectionService], [DrowsinessDetectorService], and
+/// [DrowsinessClassifierService] with scoped rebuilds.
 class MonitoringScreen extends StatefulWidget {
   const MonitoringScreen({super.key});
 
@@ -22,6 +27,15 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     with WidgetsBindingObserver {
   final CameraService _cameraService = CameraService();
   final FaceDetectionService _faceService = FaceDetectionService();
+  final DrowsinessDetectorService _detectorService = DrowsinessDetectorService();
+  final DrowsinessClassifierService _classifierService =
+      DrowsinessClassifierService();
+
+  final ValueNotifier<Duration> _monitoringDuration =
+      ValueNotifier<Duration>(Duration.zero);
+
+  Timer? _durationTimer;
+  DateTime? _sessionStart;
   bool _streamActive = false;
 
   @override
@@ -29,22 +43,61 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _faceService.initialize();
+    _faceService.addListener(_onFaceResult);
     _initCameraAndStream();
+  }
+
+  void _onFaceResult() {
+    final result = _faceService.latestResult;
+    if (!result.faceDetected) return;
+
+    final left = result.leftEyeOpenProbability;
+    final right = result.rightEyeOpenProbability;
+    if (left == null || right == null) return;
+
+    final avgEyeOpen = (left + right) / 2.0;
+    _detectorService.processSample(avgEyeOpen);
+    _classifierService.evaluate(
+      detectorAlertLevel: _detectorService.alertLevel,
+      closureDuration: _detectorService.closureDuration,
+      isYawning: _detectorService.isYawning,
+      yawnCount: _detectorService.yawnCount,
+      rawConfidence: _detectorService.fatigueConfidence,
+    );
+  }
+
+  void _startDurationTimer() {
+    _sessionStart ??= DateTime.now();
+    _durationTimer?.cancel();
+    _durationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_sessionStart != null) {
+        _monitoringDuration.value = DateTime.now().difference(_sessionStart!);
+      }
+    });
+  }
+
+  void _stopDurationTimer() {
+    _durationTimer?.cancel();
+    _durationTimer = null;
   }
 
   Future<void> _initCameraAndStream() async {
     await _cameraService.initialize();
     if (!mounted) return;
-    if (_cameraService.isReady && _faceService.isSupported && !_streamActive) {
-      final controller = _cameraService.controller!;
-      _streamActive = true;
-      await controller.startImageStream((image) {
-        _faceService.processCameraImage(image, controller.description);
-      });
+    if (_cameraService.isReady) {
+      _startDurationTimer();
+      if (_faceService.isSupported && !_streamActive) {
+        final controller = _cameraService.controller!;
+        _streamActive = true;
+        await controller.startImageStream((image) {
+          _faceService.processCameraImage(image, controller.description);
+        });
+      }
     }
   }
 
   Future<void> _stopStreamAndPause() async {
+    _stopDurationTimer();
     if (_streamActive && _cameraService.isReady) {
       try {
         await _cameraService.controller!.stopImageStream();
@@ -67,69 +120,84 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _faceService.removeListener(_onFaceResult);
+    _stopDurationTimer();
+    _monitoringDuration.dispose();
     if (_streamActive && _cameraService.isReady) {
       _cameraService.controller?.stopImageStream().catchError((_) {});
     }
     _cameraService.dispose();
     _faceService.dispose();
+    _detectorService.dispose();
+    _classifierService.dispose();
     super.dispose();
+  }
+
+  String _formatDuration(Duration d) {
+    final hours = d.inHours.toString().padLeft(2, '0');
+    final minutes = (d.inMinutes % 60).toString().padLeft(2, '0');
+    final seconds = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$hours:$minutes:$seconds';
   }
 
   @override
   Widget build(BuildContext context) {
     final safety = Theme.of(context).extension<SafetyColors>()!;
 
-    return ListenableBuilder(
-      listenable: Listenable.merge([_cameraService, _faceService]),
-      builder: (context, _) {
-        final status = _cameraService.status;
-        final face = _faceService.latestResult;
-        final confidencePct = (face.confidence * 100).toStringAsFixed(0);
-        final leftEyePct = face.leftEyeOpenProbability != null
-            ? '${(face.leftEyeOpenProbability! * 100).toStringAsFixed(0)}%'
-            : '--';
-        final rightEyePct = face.rightEyeOpenProbability != null
-            ? '${(face.rightEyeOpenProbability! * 100).toStringAsFixed(0)}%'
-            : '--';
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // Scoped rebuild for alert & face status
+        ListenableBuilder(
+          listenable: Listenable.merge(
+            [_cameraService, _faceService, _classifierService],
+          ),
+          builder: (context, _) {
+            final classification = _classifierService.classification;
+            final alertLabel = switch (classification) {
+              DrowsinessClassification.alert => 'Alert',
+              DrowsinessClassification.mildFatigue => 'Mild Fatigue',
+              DrowsinessClassification.highDrowsiness => 'High Drowsiness',
+            };
+            final alertColor = switch (classification) {
+              DrowsinessClassification.alert => safety.safe,
+              DrowsinessClassification.mildFatigue => safety.warning,
+              DrowsinessClassification.highDrowsiness => safety.critical,
+            };
 
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            SafetyStatusCard(
-              title: 'CAMERA & FACE DETECTION',
-              value: switch (status) {
-                CameraStatus.ready => face.faceDetected
-                    ? 'Face Detected ($confidencePct%)'
-                    : _faceService.isSupported
-                        ? 'Scanning for Face...'
-                        : 'Preview Active (Web)',
-                CameraStatus.initializing => 'Initializing...',
-                CameraStatus.permissionDenied => 'Permission Denied',
-                CameraStatus.unavailable => 'Camera Unavailable',
-                CameraStatus.error => 'Camera Error',
-                CameraStatus.uninitialized => 'Idle',
-              },
-              subtitle: _cameraService.errorMessage ??
-                  (_faceService.isSupported
-                      ? 'On-device ML Kit landmark detection (5 FPS throttled)'
-                      : 'On-device ML Kit requires Android; Web shows live preview'),
-              icon: Icons.face_retouching_natural_rounded,
-              accentColor: switch (status) {
-                CameraStatus.ready =>
-                  face.faceDetected ? safety.safe : safety.info,
-                CameraStatus.initializing ||
-                CameraStatus.uninitialized =>
-                  safety.info,
-                CameraStatus.permissionDenied ||
-                CameraStatus.unavailable ||
-                CameraStatus.error =>
-                  safety.warning,
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildPreviewArea(context, safety),
-            const SizedBox(height: 16),
-            GridView.count(
+            return SafetyStatusCard(
+              title: 'ALERT LEVEL',
+              value: alertLabel,
+              subtitle: DrowsinessClassifierService.disclaimer,
+              icon: Icons.shield_rounded,
+              accentColor: alertColor,
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        // Scoped rebuild for camera preview only
+        ListenableBuilder(
+          listenable: _cameraService,
+          builder: (context, _) => _buildPreviewArea(context, safety),
+        ),
+        const SizedBox(height: 16),
+        // Scoped rebuild for detection metrics
+        ListenableBuilder(
+          listenable: Listenable.merge([_faceService, _detectorService]),
+          builder: (context, _) {
+            final face = _faceService.latestResult;
+            final eyeStatus = !face.faceDetected
+                ? '--'
+                : _detectorService.isEyesClosed
+                    ? 'Closed'
+                    : 'Open';
+            final yawnStatus = !face.faceDetected
+                ? '--'
+                : _detectorService.isYawning
+                    ? 'Yawning'
+                    : 'Normal';
+
+            return GridView.count(
               crossAxisCount: MediaQuery.sizeOf(context).width >= 600 ? 4 : 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -138,36 +206,39 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               childAspectRatio: 1.4,
               children: [
                 MetricTile(
-                  label: 'Confidence',
-                  value: '$confidencePct%',
-                  icon: Icons.verified_user_rounded,
+                  label: 'Face Status',
+                  value: face.faceDetected ? 'Detected' : 'Scanning',
+                  icon: Icons.face_rounded,
                   accentColor: face.faceDetected ? safety.safe : safety.info,
                 ),
                 MetricTile(
-                  label: 'Left Eye Open',
-                  value: leftEyePct,
+                  label: 'Eye Status',
+                  value: eyeStatus,
                   icon: Icons.visibility_rounded,
-                  accentColor: safety.info,
+                  accentColor:
+                      _detectorService.isEyesClosed ? safety.warning : safety.safe,
                 ),
                 MetricTile(
-                  label: 'Right Eye Open',
-                  value: rightEyePct,
-                  icon: Icons.visibility_rounded,
-                  accentColor: safety.info,
+                  label: 'Yawning',
+                  value: yawnStatus,
+                  icon: Icons.mood_rounded,
+                  accentColor:
+                      _detectorService.isYawning ? safety.warning : safety.safe,
                 ),
-                MetricTile(
-                  label: 'Head Pitch',
-                  value: face.headEulerAngleX != null
-                      ? '${face.headEulerAngleX!.toStringAsFixed(1)}°'
-                      : '--',
-                  icon: Icons.accessibility_new_rounded,
-                  accentColor: safety.info,
+                ValueListenableBuilder<Duration>(
+                  valueListenable: _monitoringDuration,
+                  builder: (context, duration, _) => MetricTile(
+                    label: 'Duration',
+                    value: _formatDuration(duration),
+                    icon: Icons.timer_rounded,
+                    accentColor: safety.info,
+                  ),
                 ),
               ],
-            ),
-          ],
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 
