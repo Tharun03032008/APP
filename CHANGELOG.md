@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ec8ad69] - 2026-12-31 13:02:30 IST
+
+- **Progression**: `bb6a411` --> `2dad571` --> `ec8ad69`
+- **Old Commit Hash**: `bb6a411`
+- **New Commit Hash**: `ec8ad69`
+- **Timestamp (IST)**: `2026-12-31 13:02:30 IST`
+- **Commit Message**: `Intelligent audio alert system`
+
+### Progression Summary
+Created `AlertService` in `Source-Code/lib/services/alert_service.dart` with distinct warning and critical audio/haptic alerts, cooldowns, and duplicate-alert prevention.
+Added volume clamping, mute controls, Android audio lifecycle handling (`pause`/`dispose`), and graceful fallback for unsupported browser audio.
+Connected `AlertService` to `MonitoringScreen` and added unit tests in `Source-Code/test/alert_service_test.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` is the latest log file in `setup/keylogger/Windows/logs/`.
+It captures the session activity leading up to staging and committing the audio alert system.
+The staged `alert_service.dart`, `monitoring_screen.dart`, and `alert_service_test.dart` files align with this commit.
+
+---
+
 ## [bb6a411] - 2026-12-31 12:58:30 IST
 
 - **Progression**: `af66413` --> `3577e32` --> `bb6a411`
