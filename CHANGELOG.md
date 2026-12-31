@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7585e8f] - 2026-12-31 12:45:30 IST
+
+- **Progression**: `4e20a46` --> `d439104` --> `7585e8f`
+- **Old Commit Hash**: `4e20a46`
+- **New Commit Hash**: `7585e8f`
+- **Timestamp (IST)**: `2026-12-31 12:45:30 IST`
+- **Commit Message**: `yawining detection engine`
+
+### Progression Summary
+Extended `DrowsinessDetectorService` with Mouth Aspect Ratio (`computeMar`) and EMA-smoothed `smoothedMar` tracking.
+Distinguished brief speech mouth openings (`< 1500 ms`) from sustained yawning (`>= 1500 ms`), incrementing `yawnCount` and `isYawning`.
+Combined eye-closure and yawn signals into `fatigueConfidence` (`0.0`–`1.0`) and added unit tests in `drowsiness_detector_test.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged detector service and unit test updates match the yawning detection engine work completed in this session.
+
+---
+
 ## [4e20a46] - 2026-12-31 12:40:30 IST
 
 - **Progression**: `3110652` --> `ad7dacb` --> `4e20a46`
