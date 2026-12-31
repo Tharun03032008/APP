@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../services/alert_service.dart';
 import '../services/camera_service.dart';
 import '../services/drowsiness_classifier_service.dart';
 import '../services/drowsiness_detector_service.dart';
@@ -30,6 +31,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   final DrowsinessDetectorService _detectorService = DrowsinessDetectorService();
   final DrowsinessClassifierService _classifierService =
       DrowsinessClassifierService();
+  final AlertService _alertService = AlertService();
 
   final ValueNotifier<Duration> _monitoringDuration =
       ValueNotifier<Duration>(Duration.zero);
@@ -43,6 +45,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _faceService.initialize();
+    _alertService.initialize();
     _faceService.addListener(_onFaceResult);
     _initCameraAndStream();
   }
@@ -64,6 +67,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
       yawnCount: _detectorService.yawnCount,
       rawConfidence: _detectorService.fatigueConfidence,
     );
+    _alertService.triggerForClassification(_classifierService.classification);
   }
 
   void _startDurationTimer() {
@@ -98,6 +102,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
 
   Future<void> _stopStreamAndPause() async {
     _stopDurationTimer();
+    await _alertService.pause();
     if (_streamActive && _cameraService.isReady) {
       try {
         await _cameraService.controller!.stopImageStream();
@@ -130,6 +135,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     _faceService.dispose();
     _detectorService.dispose();
     _classifierService.dispose();
+    _alertService.dispose();
     super.dispose();
   }
 
