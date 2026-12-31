@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [84d102e] - 2026-12-31 13:23:15 IST
+
+- **Progression**: `4d83f15` --> `18c2186` --> `84d102e`
+- **Old Commit Hash**: `4d83f15`
+- **New Commit Hash**: `84d102e`
+- **Timestamp (IST)**: `2026-12-31 13:23:15 IST`
+- **Commit Message**: `rest stop map and direction`
+
+### Progression Summary
+Recorded the updated session keylogger log `setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` following verification of the rest-stop map and directions implementation.
+Confirmed `RestStopsScreen` and `RestStopService` already include OpenStreetMap Overpass queries and external map direction launching.
+No additional code changes were required for this checkpoint.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` is the latest log file in `setup/keylogger/Windows/logs/`.
+It records the session activity and `/commit` command invocation for the rest stop map and direction checkpoint.
+The staged log file matches the checkpoint committed in this run.
+
+---
+
 ## [4d83f15] - 2026-12-31 13:20:00 IST
 
 - **Progression**: `d5a7575` --> `8c98a49` --> `4d83f15`
