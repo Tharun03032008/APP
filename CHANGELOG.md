@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f8206a0] - 2026-12-31 14:17:15 IST
+
+- **Progression**: `4438b9d` --> `cf6432b` --> `f8206a0`
+- **Old Commit Hash**: `4438b9d`
+- **New Commit Hash**: `f8206a0`
+- **Timestamp (IST)**: `2026-12-31 14:17:15 IST`
+- **Commit Message**: `Setting and privacy controls`
+
+### Progression Summary
+Updated `SettingsScreen` in `Source-Code/lib/screens/settings_screen.dart` with persistent alert preferences, EAR/MAR sensitivity sliders, dark/light theme selection, and driving reminder settings.
+Added privacy disclosures explaining on-device camera processing and OpenStreetMap Overpass API coordinate sharing, plus Android app-settings shortcut and data deletion controls.
+Wired `isDarkMode` and `onToggleTheme` into `SettingsScreen` from `Source-Code/lib/app.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__14-08-48.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `14:08:48` session log.
+The staged `settings_screen.dart`, `app.dart`, and log file align with the settings and privacy controls work completed in this session.
+
+---
+
 ## [4438b9d] - 2026-12-31 14:12:40 IST
 
 - **Progression**: `4264c5b` --> `e845336` --> `4438b9d`
