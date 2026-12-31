@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d981f83] - 2026-12-31 13:29:50 IST
+
+- **Progression**: `f6ad946` --> `6404d42` --> `d981f83`
+- **Old Commit Hash**: `f6ad946`
+- **New Commit Hash**: `d981f83`
+- **Timestamp (IST)**: `2026-12-31 13:29:50 IST`
+- **Commit Message**: `Local database intergation`
+
+### Progression Summary
+Created `TripSessionRecord`, `PersistedDrowsinessEvent`, and `RestReminderRecord` in `Source-Code/lib/models/persistence_models.dart`.
+Implemented `DatabaseService` in `Source-Code/lib/services/database_service.dart` using `sqflite` (`driver_drowsy.db`, schema v1, migration hook) on Android and `SharedPreferences` JSON on Web.
+Excluded camera frames from persistent storage by default and added error handling across all repository methods.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `13:00:48` session log.
+The staged persistence models and database service files align with the local database integration completed in this session.
+
+---
+
 ## [f6ad946] - 2026-12-31 13:26:15 IST
 
 - **Progression**: `84d102e` --> `698f2ec` --> `f6ad946`
