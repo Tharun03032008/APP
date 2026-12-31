@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4e20a46] - 2026-12-31 12:40:30 IST
+
+- **Progression**: `3110652` --> `ad7dacb` --> `4e20a46`
+- **Old Commit Hash**: `3110652`
+- **New Commit Hash**: `4e20a46`
+- **Timestamp (IST)**: `2026-12-31 12:40:30 IST`
+- **Commit Message**: `Eye closure detection engine`
+
+### Progression Summary
+Created `DrowsinessDetectorService` in `Source-Code/lib/services/drowsiness_detector_service.dart` with 6-point Eye Aspect Ratio (`computeEar`) and EMA smoothing.
+Implemented separate handling for normal blinks (`<= 400 ms`) versus prolonged eye closure (`warning` and `critical` alert levels) with adjustable thresholds.
+Added unit tests in `Source-Code/test/drowsiness_detector_test.dart` covering EAR calculation, blink counting, and alert escalation.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged detector service and unit test files match the eye-closure detection engine work completed in this session.
+
+---
+
 ## [3110652] - 2026-12-31 12:36:15 IST
 
 - **Progression**: `24ab80d` --> `680fcb0` --> `3110652`
