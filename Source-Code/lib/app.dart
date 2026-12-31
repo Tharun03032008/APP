@@ -1,49 +1,79 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
-import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/responsive_scaffold.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+/// Root application widget for DriverDrowsy with Material 3
+/// light/dark theme support and responsive mobile/web navigation.
+class DriverDrowsyApp extends StatefulWidget {
+  const DriverDrowsyApp({super.key});
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<DriverDrowsyApp> createState() => _DriverDrowsyAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _DriverDrowsyAppState extends State<DriverDrowsyApp> {
+  ThemeMode _themeMode = ThemeMode.dark;
   int _selectedIndex = 0;
+
+  static const _destinations = [
+    NavigationDestination(
+      icon: Icon(Icons.dashboard_outlined),
+      selectedIcon: Icon(Icons.dashboard_rounded),
+      label: 'Dashboard',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.videocam_outlined),
+      selectedIcon: Icon(Icons.videocam_rounded),
+      label: 'Monitor',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.local_parking_outlined),
+      selectedIcon: Icon(Icons.local_parking_rounded),
+      label: 'Rest Stops',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.history_outlined),
+      selectedIcon: Icon(Icons.history_rounded),
+      label: 'History',
+    ),
+  ];
+
+  void _toggleTheme() {
+    setState(() {
+      _themeMode =
+          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
+    final pages = [
+      const DashboardScreen(),
       const GuideScreen(),
+      const GuideScreen(),
+      const HistoryScreen(),
     ];
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'DriverDrowsy',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+      home: ResponsiveScaffold(
+        title: 'DriverDrowsy',
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: _destinations,
+        body: pages[_selectedIndex],
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onToggleTheme: _toggleTheme,
       ),
     );
   }
