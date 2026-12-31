@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3110652] - 2026-12-31 12:36:15 IST
+
+- **Progression**: `24ab80d` --> `680fcb0` --> `3110652`
+- **Old Commit Hash**: `24ab80d`
+- **New Commit Hash**: `3110652`
+- **Timestamp (IST)**: `2026-12-31 12:36:15 IST`
+- **Commit Message**: `Face eye landmark detection`
+
+### Progression Summary
+Created `FaceDetectionService` in `Source-Code/lib/services/face_detection_service.dart` using ML Kit `FaceDetector` with landmarks and eye-openness classification.
+Added 200 ms (5 FPS) frame throttling and an `_isProcessing` guard to prevent UI thread blocking during live camera streaming.
+Updated `MonitoringScreen` to stream camera frames to `FaceDetectionService` and display detection confidence, eye openness, and head pitch.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__12-00-01.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `12:00:01` session log.
+The staged face detection service and monitoring screen changes match the landmark detection work completed in this session.
+
+---
+
 ## [24ab80d] - 2026-12-31 12:33:30 IST
 
 - **Progression**: `130276a` --> `3c0f8c9` --> `24ab80d`
