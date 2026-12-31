@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d7f62ae] - 2026-12-31 13:11:45 IST
+
+- **Progression**: `5f32c9b` --> `16f0f08` --> `d7f62ae`
+- **Old Commit Hash**: `5f32c9b`
+- **New Commit Hash**: `d7f62ae`
+- **Timestamp (IST)**: `2026-12-31 13:11:45 IST`
+- **Commit Message**: `Risk scoring and event history`
+
+### Progression Summary
+Created `RiskScoringService` in `Source-Code/lib/services/risk_scoring_service.dart` with configurable weights for prolonged eye closure, repeated closures, and yawning.
+Stored `RiskEventRecord` entries with timestamps, event types, confidence, session references, and transparent scoring explanations.
+Added an explicit non-validated heuristic disclaimer and unit tests in `Source-Code/test/risk_scoring_service_test.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `13:00:48` session log.
+The staged risk scoring service and unit test files align with this commit.
+
+---
+
 ## [5f32c9b] - 2026-12-31 13:08:00 IST
 
 - **Progression**: `ec8ad69` --> `fdcaf26` --> `5f32c9b`
