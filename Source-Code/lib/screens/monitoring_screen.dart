@@ -10,6 +10,7 @@ import '../services/camera_service.dart';
 import '../services/drowsiness_classifier_service.dart';
 import '../services/drowsiness_detector_service.dart';
 import '../services/face_detection_service.dart';
+import '../services/monitoring_session_manager.dart';
 import '../theme/app_theme.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/safety_status_card.dart';
@@ -32,6 +33,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
   final DrowsinessClassifierService _classifierService =
       DrowsinessClassifierService();
   final AlertService _alertService = AlertService();
+  final MonitoringSessionManager _sessionManager = MonitoringSessionManager();
 
   final ValueNotifier<Duration> _monitoringDuration =
       ValueNotifier<Duration>(Duration.zero);
@@ -89,6 +91,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     await _cameraService.initialize();
     if (!mounted) return;
     if (_cameraService.isReady) {
+      _sessionManager.start();
       _startDurationTimer();
       if (_faceService.isSupported && !_streamActive) {
         final controller = _cameraService.controller!;
@@ -97,10 +100,13 @@ class _MonitoringScreenState extends State<MonitoringScreen>
           _faceService.processCameraImage(image, controller.description);
         });
       }
+    } else if (_cameraService.errorMessage != null) {
+      _sessionManager.recordCameraFailure(_cameraService.errorMessage!);
     }
   }
 
   Future<void> _stopStreamAndPause() async {
+    _sessionManager.handleAppBackgrounded();
     _stopDurationTimer();
     await _alertService.pause();
     if (_streamActive && _cameraService.isReady) {
@@ -136,6 +142,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
     _detectorService.dispose();
     _classifierService.dispose();
     _alertService.dispose();
+    _sessionManager.dispose();
     super.dispose();
   }
 
@@ -156,7 +163,7 @@ class _MonitoringScreenState extends State<MonitoringScreen>
         // Scoped rebuild for alert & face status
         ListenableBuilder(
           listenable: Listenable.merge(
-            [_cameraService, _faceService, _classifierService],
+            [_cameraService, _faceService, _classifierService, _sessionManager],
           ),
           builder: (context, _) {
             final classification = _classifierService.classification;
@@ -170,13 +177,47 @@ class _MonitoringScreenState extends State<MonitoringScreen>
               DrowsinessClassification.mildFatigue => safety.warning,
               DrowsinessClassification.highDrowsiness => safety.critical,
             };
+            final subtitle = _sessionManager.isActive
+                ? DrowsinessClassifierService.disclaimer
+                : _sessionManager.inactiveReason;
 
-            return SafetyStatusCard(
-              title: 'ALERT LEVEL',
-              value: alertLabel,
-              subtitle: DrowsinessClassifierService.disclaimer,
-              icon: Icons.shield_rounded,
-              accentColor: alertColor,
+            return Column(
+              children: [
+                SafetyStatusCard(
+                  title: 'ALERT LEVEL',
+                  value: _sessionManager.isActive ? alertLabel : 'Inactive',
+                  subtitle: subtitle,
+                  icon: Icons.shield_rounded,
+                  accentColor:
+                      _sessionManager.isActive ? alertColor : safety.info,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  children: [
+                    if (!_sessionManager.isActive)
+                      FilledButton.icon(
+                        onPressed: _sessionManager.isPaused
+                            ? _sessionManager.resume
+                            : _sessionManager.start,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: Text(_sessionManager.isPaused ? 'Resume' : 'Start'),
+                      ),
+                    if (_sessionManager.isActive)
+                      OutlinedButton.icon(
+                        onPressed: _sessionManager.pause,
+                        icon: const Icon(Icons.pause_rounded),
+                        label: const Text('Pause'),
+                      ),
+                    if (_sessionManager.isActive || _sessionManager.isPaused)
+                      OutlinedButton.icon(
+                        onPressed: _sessionManager.stop,
+                        icon: const Icon(Icons.stop_rounded),
+                        label: const Text('Stop'),
+                      ),
+                  ],
+                ),
+              ],
             );
           },
         ),
