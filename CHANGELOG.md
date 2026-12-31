@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d5a7575] - 2026-12-31 13:16:40 IST
+
+- **Progression**: `d7f62ae` --> `5870595` --> `d5a7575`
+- **Old Commit Hash**: `d7f62ae`
+- **New Commit Hash**: `d5a7575`
+- **Timestamp (IST)**: `2026-12-31 13:16:40 IST`
+- **Commit Message**: `GPS location intergation`
+
+### Progression Summary
+Created `LocationService` in `Source-Code/lib/services/location_service.dart` using `geolocator` with permission checks, disabled-GPS handling, and freshness labels.
+Added `setManualLocation` fallback and active-only `startTracking()` / `stopTracking()` controls so GPS does not stream when monitoring is inactive.
+Added unit tests in `Source-Code/test/location_service_test.dart` covering manual location fallback and freshness formatting.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `13:00:48` session log.
+The staged location service and unit test files align with the GPS location integration completed in this session.
+
+---
+
 ## [d7f62ae] - 2026-12-31 13:11:45 IST
 
 - **Progression**: `5f32c9b` --> `16f0f08` --> `d7f62ae`
