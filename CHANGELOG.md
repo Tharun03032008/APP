@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4d83f15] - 2026-12-31 13:20:00 IST
+
+- **Progression**: `d5a7575` --> `8c98a49` --> `4d83f15`
+- **Old Commit Hash**: `d5a7575`
+- **New Commit Hash**: `4d83f15`
+- **Timestamp (IST)**: `2026-12-31 13:20:00 IST`
+- **Commit Message**: `Nearby rest stop discovery`
+
+### Progression Summary
+Created `RestStopService` in `Source-Code/lib/services/rest_stop_service.dart` using the OpenStreetMap Overpass API to discover nearby fuel stations, parking areas, and rest facilities.
+Updated `RestStopsScreen` to integrate `LocationService` and `RestStopService` with distance sorting, coordinates, details, manual fallback, and external map directions.
+Added unit tests in `Source-Code/test/rest_stop_service_test.dart` verifying Overpass JSON parsing and distance sorting.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-31__13-00-48.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+No new keystrokes were recorded after the `13:00:48` session log.
+The staged rest-stop service, screen, and unit test files align with the nearby rest-stop discovery work completed in this session.
+
+---
+
 ## [d5a7575] - 2026-12-31 13:16:40 IST
 
 - **Progression**: `d7f62ae` --> `5870595` --> `d5a7575`
